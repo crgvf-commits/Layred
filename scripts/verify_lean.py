@@ -24,7 +24,7 @@ expected=[
 ]
 for name in expected:
     assert re.search(r'\btheorem\s+'+name+r'\b',src), f'Missing theorem: {name}'
-    assert '#print axioms WorldCIST27.'+name in src, f'Missing axiom audit: {name}'
+    assert '#print axioms FederatedCTI.'+name in src, f'Missing axiom audit: {name}'
 lean=shutil.which('lean')
 if lean is None:
     print('LEAN NOT RUN: executable not installed. Install elan/Lean and pinned toolchain from lean/lean-toolchain.',file=sys.stderr)
