@@ -17,7 +17,7 @@ network resilience, or unconditional superiority of federation.
 The source contains ten theorems and their corresponding axiom checks. Independent reviewers can reproduce the verification using the repository's pinned Lean 4 toolchain.
 -/
 
-namespace WorldCIST27
+namespace FederatedCTI
 
 -- Scoped classical decidability is required for propositions in routing policies.
 open Classical
