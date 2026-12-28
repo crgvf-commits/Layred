@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Reproducible audit of MC-44E9.zip; Python standard library only.
-Reads OOXML as XML because the original empirical workbook fails artifact_tool import.
+"""Reproducible audit of the CTI workbooks; Python standard library only.
+Reads workbook contents directly from OOXML using XML parsing.
 Does not change source data, reclassify records, or infer N2/N3 actions.
-Usage: python gerar_evidencias.py /path/to/MC-44E9.zip /path/to/output
+Usage: python gerar_evidencias.py /path/to/cti_workbooks_original.zip /path/to/output
 """
 import csv, hashlib, io, json, re, sys
 from collections import Counter, defaultdict
@@ -203,6 +203,7 @@ def main(source, output):
         print('FAILED',summary['tests_failed']);sys.exit(2)
 
 if __name__=='__main__':
-    inp=Path(sys.argv[1]) if len(sys.argv)>1 else Path('/mnt/data/MC-44E9.zip')
-    out=Path(sys.argv[2]) if len(sys.argv)>2 else Path('/mnt/data/evidencias_worldcist/resultado')
+    evidence_dir=Path(__file__).resolve().parents[1]
+    inp=Path(sys.argv[1]) if len(sys.argv)>1 else evidence_dir/'input'/'cti_workbooks_original.zip'
+    out=Path(sys.argv[2]) if len(sys.argv)>2 else evidence_dir/'output'
     main(inp,out)
