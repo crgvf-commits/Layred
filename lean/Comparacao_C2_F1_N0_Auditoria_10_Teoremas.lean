@@ -289,16 +289,16 @@ theorem route_available_without_n0
       exact hn0 h.1
     simp [routeC2, hno]
 
-end WorldCIST27
+end FederatedCTI
 
 -- Audit kernel axioms for all 10 theorems. No sorryAx is acceptable.
-#print axioms WorldCIST27.centralized_vs_federated
-#print axioms WorldCIST27.federated_operational_path_when_n0_unavailable
-#print axioms WorldCIST27.single_request_decomposition
-#print axioms WorldCIST27.n0_load_decomposition
-#print axioms WorldCIST27.federated_n0_not_greater
-#print axioms WorldCIST27.federated_n0_strictly_less_if_bypass
-#print axioms WorldCIST27.strictly_less_with_eligible_direct_request
-#print axioms WorldCIST27.no_direct_same_route
-#print axioms WorldCIST27.no_direct_same_n0_work
-#print axioms WorldCIST27.route_available_without_n0
+#print axioms FederatedCTI.centralized_vs_federated
+#print axioms FederatedCTI.federated_operational_path_when_n0_unavailable
+#print axioms FederatedCTI.single_request_decomposition
+#print axioms FederatedCTI.n0_load_decomposition
+#print axioms FederatedCTI.federated_n0_not_greater
+#print axioms FederatedCTI.federated_n0_strictly_less_if_bypass
+#print axioms FederatedCTI.strictly_less_with_eligible_direct_request
+#print axioms FederatedCTI.no_direct_same_route
+#print axioms FederatedCTI.no_direct_same_n0_work
+#print axioms FederatedCTI.route_available_without_n0
