@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Reexecuta o Experimento 02 com baseline centralizado conservador.
+"""Reproduce Experiment 02 using a conservative centralized baseline.
 
-C2: ingresso internacional por N0, com encaminhamento direto N0->N1:destino;
-    ingresso domestico direto ao N1 de entrada, sem exigir N0;
-    mesmas autorizacoes e criterios em C2 e F1.
-F1: rotas iguais a C2 quando nao houver ingresso internacional direto elegivel;
-    nos cenarios que o admitem, Source->N1:entrada e, se autorizado,
-    N1:entrada->N1:destino. N0 permanece como fallback.
+C2: international ingress through N0, with direct forwarding N0->N1:target;
+    domestic ingress directly to the entry N1, without requiring N0;
+    identical authorization requirements and criteria in C2 and F1.
+F1: the same routes as C2 when eligible direct international ingress is unavailable;
+    in scenarios that permit it, Source->N1:entry and, if authorized,
+    N1:entry->N1:target. N0 remains the fallback.
 
-Metricas: ocorrencias de arestas nos caminhos logicos por destinatario;
-          arestas unicas dentro de cada cenario, como verificacao complementar.
-Nao sao trafego MISP nem medidas operacionais.
+Metrics: logical path-edge occurrences per recipient;
+         unique edges within each scenario as a complementary check.
+These are not MISP traffic or operational measurements.
 """
 from __future__ import annotations
 import csv, hashlib, json, itertools, shutil, zipfile
@@ -30,10 +30,10 @@ for name in ('cenarios_controlados.json','matriz_n1_auditada.csv','associacoes_n
 scenarios = json.loads((DATA/'cenarios_controlados.json').read_text(encoding='utf-8'))
 assert len(scenarios)==7 and len({s['id'] for s in scenarios})==7
 
-# As mesmas rotas internacionais diretas assumidas anteriormente para F1, agora
-# declaradas explicitamente e testadas tambem na condicao de AUSENCIA de rota.
+# The same direct international routes previously assumed for F1 are now
+# explicitly declared and also tested under the condition of route unavailability.
 assumptions = {
-    'description': 'Disponibilidade/autorizacao de rota direta internacional no ENSAIO SINTETICO (nao observada em MISP).',
+    'description': 'Availability/authorization of direct international routes in the SYNTHETIC EXPERIMENT (not observed in MISP).',
     'direct_available_default': {'S1':True,'S2':False,'S3':True,'S4':False,'S5':True,'S6':False,'S7':False},
     'central_domestic_can_enter_N1_directly': True,
     'central_international_forwards_from_N0_to_authorized_target_N1': True,
@@ -220,7 +220,7 @@ assert passes['assertions_total']==2*1024*len(checks)
 assert mode_effect['all_cases']==2048
 
 results={
- 'experiment':'Reanalise conservadora do Experimento 02 WorldCIST27',
+ 'experiment':'Conservative reanalysis of Experiment 02',
  'date':'2026-11-11', 'model':'controlled synthetic routing paths; no operational measurements',
  'corpus_audit':{'records':7854,'n1_domains':8,'potential_pairs':62832,'C2_selected':214,'F1_selected':214,'observed_n3_deliveries':None},
  'scenario_cases':{'scenarios':7,'scenario_recipient_pairs':8,'modelled_allowed_n3_deliveries_per_policy':4},
@@ -274,8 +274,8 @@ fig.savefig(FIGS/'enlaces_c2_f1_revisado_sem_titulo.png',dpi=300,bbox_inches='ti
 fig.savefig(FIGS/'enlaces_c2_f1_revisado_sem_titulo.svg',bbox_inches='tight',pad_inches=.13)
 plt.close(fig)
 
-textlatex=r'''% Inserir na Secao 4.3, substituindo o experimento sintético 24 vs. 17.
-% Ao incorporar, conferir o label de figura ja existente no artigo.
+textlatex=r'''% Insert in Section 4.3, replacing the 24 vs. 17 synthetic experiment.
+% When incorporating this text, check the existing figure label in the manuscript.
 We compared centralized selective routing and the proposed federated policy
 under identical sector-evidence, authorization, N2 qualification, and N3
 applicability conditions. Seven declared synthetic scenarios yield eight
@@ -310,87 +310,88 @@ operational advantage.
 '''
 (MANUSCRIPT/'secao_4_3_experimento02_corrigido.tex').write_text(textlatex,encoding='utf-8')
 
-readme=f'''# Experimento 02 — revisão comparativa conservadora (WorldCIST'27)
+readme=f'''# Experiment 02 — conservative comparative reanalysis
 
-**Resultado reexecutado:** C2 = 20; F1 = 17 ocorrências de enlaces lógicos
-(15,00% a menos) em oito casos cenário–destinatário derivados de sete
-cenários sintéticos. Ambos mantêm quatro entregas N3 **modeladas**.
+**Reproduced result:** C2 = 20; F1 = 17 logical path-edge occurrences
+(15.00% fewer) across eight scenario–recipient cases derived from seven
+synthetic scenarios. Both retain four **modeled** N3 deliveries.
 
-**Resultado anterior substituído:** C2 = 24; F1 = 17 (29,17%). A implementação
-anterior exigia N0 nos casos domésticos S4/S7 e, no caso S5→TEL, impunha um
-retorno artificial N1:TRA→N0→N1:TEL à política centralizada. Isso favorecia F1.
+**Superseded result:** C2 = 24; F1 = 17 (29.17%). The previous implementation
+required N0 in the domestic cases S4/S7 and, in S5→TEL, imposed an
+artificial N1:TRA→N0→N1:TEL detour on the centralized policy. This favored F1.
 
-## Baseline corrigido e hipóteses
+## Corrected baseline and assumptions
 
-1. Ambas as políticas aplicam os mesmos predicados N1, N2 e N3.
-2. C2, por definição **deste baseline**, mantém entrada internacional obrigatória
-   em N0; N0 pode encaminhar diretamente ao domínio N1 autorizado, sem
-   passar pelo N1 de entrada em outro domínio.
-3. C2 também permite ingresso doméstico direto ao N1 pertinente; a comparação
-   não força N0 em eventos domésticos.
-4. Para F1, a disponibilidade/autorização das rotas internacionais diretas foi
-   explicitamente **assumida** nos cenários S1, S3 e S5, como já acontecia
-   implicitamente no ensaio original; não foi medida nos eventos públicos.
-5. Quando rota direta não está disponível, F1 utiliza o mesmo caminho N0 de C2.
-6. Ambos os modelos exigem os mesmos critérios para autorizar comunicação
-   multissetorial, qualificação N2 e aplicação N3.
+1. Both policies apply the same N1, N2, and N3 predicates.
+2. C2, by definition **of this baseline**, requires international ingress
+   through N0; N0 can forward directly to the authorized N1 domain without
+   passing through the entry N1 in another domain.
+3. C2 also permits domestic ingress directly to the relevant N1; the
+   comparison does not force domestic events through N0.
+4. For F1, the availability/authorization of direct international routes was
+   explicitly **assumed** in scenarios S1, S3, and S5, as was implicitly
+   the case in the original experiment; it was not measured in the public events.
+5. When a direct route is unavailable, F1 uses the same N0 path as C2.
+6. Both models require the same criteria for authorizing cross-sector
+   communication, N2 qualification, and N3 applicability.
 
-## Análises e controles
+## Analyses and controls
 
-- **Contagem primária:** ocorrências acumuladas de enlaces por caminho e por
-  destinatário: C2=20, F1=17; redução condicional 15,00%.
-- **Contagem alternativa:** enlaces dirigidos únicos **dentro de cada cenário**,
-  sem dupla contagem de um tronco compartilhado em S5: C2=19, F1=16;
-  diferença = 3 (15,79% do primeiro total).
-- **Controle negativo:** com rotas internacionais diretas indisponíveis,
-  as duas políticas coincidem em C2=F1=20 ocorrências.
-- **Sensibilidade:** todas as oito configurações de disponibilidade dos
-  caminhos diretos declarados de S1, S3 e S5, reduzindo de 0 a 3 enlaces.
-- **Verificação finita independente:** 10 variáveis booleanas × dois estados
-  de disponibilidade N0 = 2.048 configurações e {passes['assertions_total']:,}
-  verificações; {len(failures)} falhas. Não substitui Lean 4.
-- **N0 indisponível:** teste de controle sintético separado (arquivo `06_...csv`),
-  sem alegação de disponibilidade operacional medida.
+- **Primary count:** cumulative path-edge occurrences per recipient:
+  C2=20, F1=17; conditional reduction of 15.00%.
+- **Alternative count:** unique directed edges **within each scenario**,
+  without double-counting a shared path segment in S5: C2=19, F1=16;
+  difference = 3 (15.79% of the first total).
+- **Negative control:** with direct international routes unavailable,
+  both policies coincide at C2=F1=20 occurrences.
+- **Sensitivity:** all eight availability configurations of the declared
+  direct paths in S1, S3, and S5, reducing the count by 0 to 3 edges.
+- **Independent finite check:** 10 Boolean variables × two N0 availability
+  states = 2,048 configurations and {passes['assertions_total']:,}
+  checks; {len(failures)} failures. This does not replace Lean 4.
+- **N0 unavailable:** separate synthetic control test (file `06_...csv`),
+  with no claim of measured operational availability.
 
-## Estrutura dos artefatos
+## Artifact structure
 
-- `dados/cenarios_controlados.json`: cenários originais, **inalterados**.
-- `dados/hipoteses_de_roteamento.json`: novas hipóteses explicitadas.
-- `dados/matriz_n1_auditada.csv` e `dados/associacoes_n1_auditadas.csv`:
-  cópias dos dados originais, não reclassificados.
-- `rodar_experimento_revisado.py`: execução reproduzível.
-- `resultado/01_rotas_c2_f1_revisadas.csv`: cada caminho modelado.
-- `resultado/02_comparacao_controlada_revisada.csv`: oito casos comparados.
-- `resultado/03_enlaces_unicos_por_cenario.csv`: contagem deduplicada por cenário.
-- `resultado/04_sensibilidade_disponibilidade_rota_direta.csv`: 8 controles.
-- `resultado/05_resultados_consolidados.json`: totais e avisos.
-- `resultado/06_controle_N0_indisponivel.csv`: cenário de disponibilidade.
-- `figuras/enlaces_c2_f1_revisado_sem_titulo.*`: PNG/SVG sem cabeçalho.
-- `manuscrito/secao_4_3_experimento02_corrigido.tex`: parágrafos e figura.
+- `dados/cenarios_controlados.json`: original scenarios, **unchanged**.
+- `dados/hipoteses_de_roteamento.json`: newly explicit assumptions.
+- `dados/matriz_n1_auditada.csv` and `dados/associacoes_n1_auditadas.csv`:
+  copies of the original data, without reclassification.
+- `rodar_experimento_revisado.py`: reproducible execution.
+- `resultado/01_rotas_c2_f1_revisadas.csv`: each modeled path.
+- `resultado/02_comparacao_controlada_revisada.csv`: eight compared cases.
+- `resultado/03_enlaces_unicos_por_cenario.csv`: deduplicated count per scenario.
+- `resultado/04_sensibilidade_disponibilidade_rota_direta.csv`: eight controls.
+- `resultado/05_resultados_consolidados.json`: totals and warnings.
+- `resultado/06_controle_N0_indisponivel.csv`: availability scenario.
+- `figuras/enlaces_c2_f1_revisado_sem_titulo.*`: PNG/SVG without a heading.
+- `manuscrito/secao_4_3_experimento02_corrigido.tex`: paragraphs and figure.
 
-## Reprodutibilidade
+## Reproducibility
 
-Python 3, sem bibliotecas externas para lógica e contagem; matplotlib e numpy
-são necessários apenas para recriar a figura.
+Python 3, with no external libraries required for logic and counting;
+matplotlib and numpy are needed only to regenerate the figure.
 
 ```bash
 python rodar_experimento_revisado.py
 ```
 
-## Limites da interpretação
+## Interpretation limits
 
-A melhora porcentual refere-se somente às **ocorrências de enlaces lógicos
-modelados** sob a política especificada (ingresso internacional obrigatório
-por N0 em C2 e direto elegível em F1). O resultado não autoriza alegar ganho
-medido em tempo, taxa de entrega, precisão, CPU, exposição informacional
-ou segurança operacional. As quatro entregas finais decorrem dos mesmos
-predicados sintéticos em ambas as políticas; não são observações MISP.
+The percentage reduction refers only to **modeled logical path-edge
+occurrences** under the specified policy (mandatory international ingress
+through N0 in C2 and eligible direct ingress in F1). The result does not
+justify claiming a measured improvement in time, delivery rate, accuracy,
+CPU usage, information exposure, or operational security. The four final
+deliveries follow from the same synthetic predicates in both policies;
+they are not MISP observations.
 
-Uma política centralizada com regras e topologia diferentes pode apresentar
-outros resultados. O exercício testa esta referência C2, não toda arquitetura
-centralizada possível. A prova Lean existente concerne às propriedades
-formais condicionais de intermediação N0 e não verifica automaticamente
-as contagens de enlaces deste script.
+A centralized policy with different rules and topology may yield other
+results. The experiment tests this C2 baseline, not every possible
+centralized architecture. The existing Lean proof concerns the conditional
+formal properties of N0 intermediation and does not automatically verify
+the path-edge counts produced by this script.
 '''
 (DEST/'README.md').write_text(readme,encoding='utf-8')
 
