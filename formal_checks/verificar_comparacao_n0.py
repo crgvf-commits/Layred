@@ -1,5 +1,5 @@
-"""Teste exaustivo INDEPENDENTE das regras booleanas C2/F1 com contagem de N0.
-Nao executa Lean e nao mede trafego MISP nem carga computacional real.
+"""Independent exhaustive check of C2/F1 Boolean rules with N0 mediation counts.
+Does not execute Lean or measure MISP traffic or actual computational load.
 """
 from pathlib import Path
 import itertools, csv, json
@@ -34,17 +34,17 @@ for values in itertools.product([False,True], repeat=len(FIELDS)):
     c2_delivery=central and downstream
     f1_delivery=(central or direct) and downstream
     checks={
-      'conservacao_carga_n0':c2_load==f1_load+bypass,
-      'f1_nao_aumenta_n0':f1_load<=c2_load,
-      'ganho_estrito_com_bypass':not(central and direct) or (c2_load>f1_load),
-      'sem_direto_mesma_rota':direct or f1_route==c2_route,
-      'preserva_entrega_c2':not c2_delivery or f1_delivery,
-      'entrega_f1_exige_qualificacao':not f1_delivery or downstream,
-      'n0_indisponivel_sem_rota_c2':q['n0_available'] or not central,
-      'n0_down_e_direto_tem_f1':not(not q['n0_available'] and direct) or
+      'n0_load_conservation':c2_load==f1_load+bypass,
+      'f1_does_not_increase_n0_load':f1_load<=c2_load,
+      'strict_reduction_with_bypass':not(central and direct) or (c2_load>f1_load),
+      'same_route_without_direct_path':direct or f1_route==c2_route,
+      'preserves_c2_delivery':not c2_delivery or f1_delivery,
+      'f1_delivery_requires_downstream_conditions':not f1_delivery or downstream,
+      'n0_unavailable_no_c2_route':q['n0_available'] or not central,
+      'n0_unavailable_direct_f1_route':not(not q['n0_available'] and direct) or
                (f1_route=='directN1' and c2_route=='none'),
-      'bypass_somente_se_duas_rotas':not bypass or (central and direct),
-      'sem_bypass_cargas_iguais':bool(bypass) or f1_load==c2_load,
+      'bypass_only_when_both_routes_eligible':not bypass or (central and direct),
+      'equal_loads_without_bypass':bool(bypass) or f1_load==c2_load,
     }
     assert all(checks.values()), (q, [x for x,v in checks.items() if not v])
     assertions+=len(checks)
@@ -90,7 +90,7 @@ if ref.exists():
 else:
     source_counts=None
 summary={
- 'status':'PYTHON EXECUTADO; LEAN REQUER VERIFICACAO SEPARADA',
+ 'status':'PYTHON EXECUTED; LEAN REQUIRES SEPARATE VERIFICATION',
  'configuracoes_booleanas':stats['configs'],
  'asserciones_aprovadas':assertions,
  'contraexemplos':0,
@@ -98,10 +98,10 @@ summary={
  'distribuicao_no_espaco_de_configuracoes':dict(stats),
  'dados_n1_reconciliados':source_counts,
  'limites':[
-   'Enumeracao verifica um modelo declarado, nao transmissao real no MISP.',
-   'Contagem de passagens N0, nao CPU, bytes, latencia ou tempo de processamento.',
-   'Sem logs de roteamento, quantidade de bypasses reais permanece desconhecida.',
-   'Lean 4 precisa compilar o teorema antes de ser citado como prova verificada.'
+   'Enumeration verifies a declared model, not actual MISP transmission.',
+   'Counts N0 mediations, not CPU usage, bytes, latency, or processing time.',
+   'Without routing logs, the number of actual bypasses remains unknown.',
+   'Lean 4 must compile the theorem before it can be cited as a verified proof.'
  ]}
 (out_dir/'resumo_validacao.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2), encoding='utf-8')
 print(json.dumps(summary,ensure_ascii=False,indent=2))
