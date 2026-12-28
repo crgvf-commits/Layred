@@ -1,5 +1,5 @@
 {
-  "description": "Disponibilidade/autorizacao de rota direta internacional no ENSAIO SINTETICO (nao observada em MISP).",
+  "description": "Availability/authorization of direct international routes in the SYNTHETIC EXPERIMENT (not observed in MISP).",
   "direct_available_default": {
     "S1": true,
     "S2": false,
