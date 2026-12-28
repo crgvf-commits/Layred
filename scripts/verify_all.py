@@ -37,8 +37,7 @@ def assert_equal_csvs(regenerated, reference):
         assert actual.exists(), f'Missing regenerated {name}'
         assert sha(actual)==sha(reference/name), f'CSV mismatch: {name}'
     return len(expected)
-
-with tempfile.TemporaryDirectory(prefix='worldcist27-repro-') as td:
+with tempfile.TemporaryDirectory(prefix='federated-cti-repro-') as td:
     t=Path(td)
     print('\n=== 1. Reproduce corpus evidence ===',flush=True)
     ev_out=t/'evidence_output'
