@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Auditoria independente dos CSVs gerados (sem importar o roteador)."""
+"""Independent audit of the generated CSV files (without importing the routing implementation)."""
 import csv, json
 from pathlib import Path
 from collections import defaultdict
@@ -39,5 +39,5 @@ summary=json.loads((R/'resultado/05_resultados_consolidados.json').read_text(enc
 assert summary['finite_enumeration']['configurations']==2048
 assert summary['finite_enumeration']['assertions_checked']==18432
 assert summary['finite_enumeration']['assertions_failed']==0
-print('AUDITORIA INDEPENDENTE DOS RESULTADOS: PASSOU')
-print('C2=20, F1=17, entregas modeladas=4, sensibilidade=8, enumeração=2048')
+print('INDEPENDENT AUDIT OF RESULTS: PASSED')
+print('C2=20, F1=17, modeled deliveries=4, sensitivity configurations=8, enumerated configurations=2048')
