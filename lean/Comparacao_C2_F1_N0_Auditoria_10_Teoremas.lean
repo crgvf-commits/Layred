@@ -1,7 +1,7 @@
 import Lean
 
 /-!
-WorldCIST'27 — Comparative formal model (Lean 4 / core library).
+FederatedCTI - Comparative formal model (Lean 4 / core library).
 
 SCIENTIFIC SCOPE
 C2 is a selective centralized policy whose international ingress depends on N0.
